@@ -27,7 +27,9 @@ class FocusTracker {
     this.distractionStartedAt = 0;
     this.alertSent = false;
     this.calibrationFrames = 0;
+    this.closedEyeFrames = 0;
     this.latestMetrics = null;
+    this.smoothedRelative = { x: 0, y: 0 };
     this.gazeTrail = [];
     this.telemetry = [];
     this.landmarkCtx = this.landmarkCanvas.getContext("2d");
@@ -97,7 +99,9 @@ class FocusTracker {
       this.distractionStartedAt = 0;
       this.alertSent = false;
       this.calibrationFrames = 0;
+      this.closedEyeFrames = 0;
       this.latestMetrics = null;
+      this.smoothedRelative = { x: 0, y: 0 };
       this.gazeTrail = [];
       this.clearLandmarks();
       this.mountCamera();
@@ -123,7 +127,9 @@ class FocusTracker {
     this.distractionStartedAt = 0;
     this.alertSent = false;
     this.calibrationFrames = 0;
+    this.closedEyeFrames = 0;
     this.latestMetrics = null;
+    this.smoothedRelative = { x: 0, y: 0 };
     this.gazeTrail = [];
 
     this.panel.dataset.state = "off";
@@ -320,6 +326,10 @@ class FocusTracker {
     this.lastFaceAt = now;
     this.lastGazeAt = now;
     this.calibrationFrames += 1;
+    this.closedEyeFrames = metrics.ear < 0.19 ? this.closedEyeFrames + 1 : 0;
+    metrics.eyesClosed = this.closedEyeFrames >= 4;
+    this.updateSmoothedGaze(metrics);
+    metrics.focused = this.isFocused(metrics);
     this.latestMetrics = metrics;
 
     this.drawFaceOverlay(metrics);
@@ -352,19 +362,7 @@ class FocusTracker {
     const rightRelative = this.relativeToEye(rightPupil, rightEyeBox);
     const avgX = (leftRelative.x + rightRelative.x) / 2;
     const avgY = (leftRelative.y + rightRelative.y) / 2;
-
-    const gazeMapPoint = {
-      x: this.clamp(0.5 - avgX * 0.45, 0.04, 0.96),
-      y: this.clamp(0.5 + avgY * 0.45, 0.04, 0.96),
-    };
-
-    const focused =
-      Math.abs(avgX) <= 0.82 &&
-      Math.abs(avgY) <= 0.82 &&
-      faceCenterNormalized.x >= 0.16 &&
-      faceCenterNormalized.x <= 0.84 &&
-      faceCenterNormalized.y >= 0.16 &&
-      faceCenterNormalized.y <= 0.84;
+    const ear = this.calculateEar(face);
 
     return {
       face,
@@ -378,8 +376,11 @@ class FocusTracker {
       faceCenterNormalized,
       avgX,
       avgY,
-      focused,
-      gazeMapPoint,
+      ear,
+      eyesClosed: false,
+      lookingAway: false,
+      gazeMapPoint: { x: 0.5, y: 0.5 },
+      focusReason: "Calibrating eye landmarks.",
     };
   }
 
@@ -390,7 +391,7 @@ class FocusTracker {
 
     const now = performance.now();
     const faceVisible = now - this.lastFaceAt <= 1200;
-    const tabInactive = document.visibilityState !== "visible" || !document.hasFocus();
+    const tabInactive = document.visibilityState === "hidden";
 
     if (tabInactive) {
       this.markDistracted("Game tab is not active.", now);
@@ -406,8 +407,14 @@ class FocusTracker {
       this.distractionStartedAt = 0;
       this.alertSent = false;
       this.panel.dataset.state = "booting";
+      this.panel.classList.remove("is-live");
       this.setTrackerState("Calibrating", "Face landmarks found. Keep both eyes steady for a moment.", 0);
       this.onStateChange({ level: "idle", text: "Calibrating eye landmarks." });
+      return;
+    }
+
+    if (this.latestMetrics.eyesClosed) {
+      this.markDistracted("Eyes are closed.", now);
       return;
     }
 
@@ -421,7 +428,7 @@ class FocusTracker {
       return;
     }
 
-    this.markDistracted("Gaze moved away from the mission screen.", now);
+    this.markDistracted(this.latestMetrics.focusReason || "Gaze moved away from the mission screen.", now);
   }
 
   markDistracted(reason, now) {
@@ -434,6 +441,7 @@ class FocusTracker {
     const secondsLeft = Math.max(0, (this.distractionThreshold - elapsed) / 1000);
 
     this.panel.dataset.state = "warn";
+    this.panel.classList.remove("is-live");
     this.setTrackerState("Watching", reason, progress, secondsLeft);
     this.onStateChange({ level: "warn", text: reason });
 
@@ -459,10 +467,10 @@ class FocusTracker {
   drawFaceOverlay(metrics) {
     this.drawEyeShape(metrics.leftEyePoints, "rgba(115, 215, 255, 0.9)");
     this.drawEyeShape(metrics.rightEyePoints, "rgba(115, 215, 255, 0.9)");
-    this.drawEyeBox(metrics.leftEyeBox, "L");
-    this.drawEyeBox(metrics.rightEyeBox, "R");
-    this.drawPupil(metrics.leftPupil);
-    this.drawPupil(metrics.rightPupil);
+    this.drawEyeBox(metrics.leftEyeBox, "Left Eye");
+    this.drawEyeBox(metrics.rightEyeBox, "Right Eye");
+    this.drawPupil(metrics.leftPupil, "Left Pupil");
+    this.drawPupil(metrics.rightPupil, "Right Pupil");
 
     this.landmarkCtx.beginPath();
     this.landmarkCtx.strokeStyle = "rgba(143, 240, 169, 0.4)";
@@ -470,6 +478,8 @@ class FocusTracker {
     this.landmarkCtx.moveTo(metrics.leftPupil.x, metrics.leftPupil.y);
     this.landmarkCtx.lineTo(metrics.rightPupil.x, metrics.rightPupil.y);
     this.landmarkCtx.stroke();
+
+    this.drawStatusOverlay(metrics);
   }
 
   drawEyeShape(points, color) {
@@ -505,14 +515,15 @@ class FocusTracker {
     this.landmarkCtx.fill();
     this.landmarkCtx.stroke();
 
-    this.landmarkCtx.fillStyle = "#f4fbff";
-    this.landmarkCtx.font = "700 12px Trebuchet MS";
-    this.landmarkCtx.textAlign = "center";
-    this.landmarkCtx.fillText(label, box.x + box.width / 2, box.y - 8);
+    this.drawCanvasTag(label, box.x + box.width / 2, Math.max(18, box.y - 12), {
+      fill: "rgba(7, 24, 43, 0.94)",
+      stroke: "rgba(255, 203, 89, 0.75)",
+      text: "#f4fbff",
+    });
     this.landmarkCtx.restore();
   }
 
-  drawPupil(point) {
+  drawPupil(point, label) {
     this.landmarkCtx.beginPath();
     this.landmarkCtx.strokeStyle = "rgba(143, 240, 169, 0.96)";
     this.landmarkCtx.lineWidth = 2;
@@ -523,6 +534,12 @@ class FocusTracker {
     this.landmarkCtx.fillStyle = "#8ff0a9";
     this.landmarkCtx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
     this.landmarkCtx.fill();
+
+    this.drawCanvasTag(label, point.x, point.y + 20, {
+      fill: "rgba(7, 24, 43, 0.9)",
+      stroke: "rgba(143, 240, 169, 0.82)",
+      text: "#ebfff4",
+    });
   }
 
   pushGazePoint(gazePoint, now) {
@@ -615,6 +632,22 @@ class FocusTracker {
     };
   }
 
+  calculateEar(face) {
+    const leftA = this.landmarkDistance(face[159], face[145]);
+    const leftB = this.landmarkDistance(face[158], face[153]);
+    const leftC = this.landmarkDistance(face[33], face[133]);
+    const rightA = this.landmarkDistance(face[386], face[374]);
+    const rightB = this.landmarkDistance(face[385], face[380]);
+    const rightC = this.landmarkDistance(face[362], face[263]);
+    const leftEar = leftC > 0 ? (leftA + leftB) / (2 * leftC) : 0.25;
+    const rightEar = rightC > 0 ? (rightA + rightB) / (2 * rightC) : 0.25;
+    return (leftEar + rightEar) / 2;
+  }
+
+  landmarkDistance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
   averagePoint(points) {
     const sum = points.reduce(
       (total, point) => ({
@@ -663,6 +696,123 @@ class FocusTracker {
 
   clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
+  }
+
+  updateSmoothedGaze(metrics) {
+    if (this.calibrationFrames <= 1) {
+      this.smoothedRelative = {
+        x: metrics.avgX,
+        y: metrics.avgY,
+      };
+    } else {
+      this.smoothedRelative = {
+        x: this.smoothedRelative.x * 0.72 + metrics.avgX * 0.28,
+        y: this.smoothedRelative.y * 0.72 + metrics.avgY * 0.28,
+      };
+    }
+
+    metrics.smoothedAvgX = this.smoothedRelative.x;
+    metrics.smoothedAvgY = this.smoothedRelative.y;
+    metrics.gazeMapPoint = {
+      x: this.clamp(0.5 - metrics.smoothedAvgX * 1.18, 0.04, 0.96),
+      y: this.clamp(0.5 + metrics.smoothedAvgY * 1.22, 0.04, 0.96),
+    };
+  }
+
+  isFocused(metrics) {
+    const centeredFace =
+      metrics.faceCenterNormalized.x >= 0.18 &&
+      metrics.faceCenterNormalized.x <= 0.82 &&
+      metrics.faceCenterNormalized.y >= 0.14 &&
+      metrics.faceCenterNormalized.y <= 0.86;
+
+    const lookingAway =
+      Math.abs(metrics.smoothedAvgX) > 0.18 ||
+      Math.abs(metrics.smoothedAvgY) > 0.16;
+
+    metrics.lookingAway = lookingAway;
+    metrics.centeredFace = centeredFace;
+
+    if (metrics.eyesClosed) {
+      metrics.focusReason = "Eyes are closed.";
+      return false;
+    }
+
+    if (!centeredFace) {
+      metrics.focusReason = "Face moved away from the center.";
+      return false;
+    }
+
+    if (lookingAway) {
+      metrics.focusReason = "Eyes moved away from the mission screen.";
+      return false;
+    }
+
+    metrics.focusReason = "Eyes are on the mission screen.";
+    return true;
+  }
+
+  drawStatusOverlay(metrics) {
+    const label = metrics.eyesClosed
+      ? `Eyes Closed · EAR ${metrics.ear.toFixed(2)}`
+      : metrics.lookingAway
+        ? "Looking Away"
+        : `Tracking · EAR ${metrics.ear.toFixed(2)}`;
+
+    const fill = metrics.eyesClosed
+      ? "rgba(255, 138, 138, 0.18)"
+      : metrics.lookingAway
+        ? "rgba(255, 203, 89, 0.18)"
+        : "rgba(143, 240, 169, 0.18)";
+
+    const stroke = metrics.eyesClosed
+      ? "rgba(255, 138, 138, 0.7)"
+      : metrics.lookingAway
+        ? "rgba(255, 203, 89, 0.72)"
+        : "rgba(143, 240, 169, 0.72)";
+
+    this.drawCanvasTag(label, 96, this.landmarkCanvas.height - 18, {
+      fill,
+      stroke,
+      text: "#f4fbff",
+      align: "left",
+    });
+  }
+
+  drawCanvasTag(text, x, y, options = {}) {
+    const fill = options.fill || "rgba(7, 24, 43, 0.92)";
+    const stroke = options.stroke || "rgba(255,255,255,0.24)";
+    const color = options.text || "#f4fbff";
+    const align = options.align || "center";
+    const paddingX = 10;
+
+    this.landmarkCtx.save();
+    this.landmarkCtx.font = "700 11px Trebuchet MS";
+    this.landmarkCtx.textAlign = align;
+    this.landmarkCtx.textBaseline = "middle";
+    const width = this.landmarkCtx.measureText(text).width;
+    const rectWidth = width + paddingX * 2;
+    const rectHeight = 24;
+    const rectX = align === "left" ? x : x - rectWidth / 2;
+    const rectY = y - rectHeight / 2;
+
+    this.landmarkCtx.beginPath();
+    this.drawRoundedRect(this.landmarkCtx, rectX, rectY, rectWidth, rectHeight, 12);
+    this.landmarkCtx.fillStyle = fill;
+    this.landmarkCtx.fill();
+    this.landmarkCtx.strokeStyle = stroke;
+    this.landmarkCtx.lineWidth = 1.5;
+    this.landmarkCtx.stroke();
+
+    this.landmarkCtx.fillStyle = color;
+    const textX = align === "left" ? x + paddingX : x;
+    this.landmarkCtx.save();
+    this.landmarkCtx.translate(textX, y + 1);
+    this.landmarkCtx.scale(-1, 1);
+    this.landmarkCtx.textAlign = align === "left" ? "right" : align;
+    this.landmarkCtx.fillText(text, 0, 0);
+    this.landmarkCtx.restore();
+    this.landmarkCtx.restore();
   }
 
   handleResize() {
