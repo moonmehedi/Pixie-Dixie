@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Dog</title>
+  <desc id="desc">A friendly brown dog face.</desc>
+  <rect width="160" height="160" rx="36" fill="#1e324d"/>
+  <circle cx="80" cy="86" r="40" fill="#c98b52"/>
+  <ellipse cx="52" cy="58" rx="16" ry="24" transform="rotate(-24 52 58)" fill="#8c5a34"/>
+  <ellipse cx="108" cy="58" rx="16" ry="24" transform="rotate(24 108 58)" fill="#8c5a34"/>
+  <circle cx="66" cy="82" r="6" fill="#071220"/>
+  <circle cx="94" cy="82" r="6" fill="#071220"/>
+  <ellipse cx="80" cy="100" rx="18" ry="14" fill="#f5dbc0"/>
+  <ellipse cx="80" cy="96" rx="8" ry="6" fill="#071220"/>
+  <path d="M72 110c4 5 12 5 16 0" fill="none" stroke="#071220" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="61" cy="70" r="5" fill="#fff7ea" opacity=".45"/>
+</svg>

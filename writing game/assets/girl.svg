@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Girl</title>
+  <desc id="desc">A smiling girl portrait.</desc>
+  <rect width="160" height="160" rx="36" fill="#1f3450"/>
+  <circle cx="80" cy="84" r="36" fill="#ffd6b3"/>
+  <path d="M44 84c0-32 20-48 36-48 18 0 36 14 36 40v10H44Z" fill="#2d2445"/>
+  <path d="M48 78c6-22 22-32 38-32 18 0 28 12 30 26-16-4-34-18-68 6Z" fill="#3d3060"/>
+  <circle cx="67" cy="84" r="5" fill="#071220"/>
+  <circle cx="93" cy="84" r="5" fill="#071220"/>
+  <path d="M80 90 76 99h8Z" fill="#e8a98e"/>
+  <path d="M68 108c6 6 18 6 24 0" fill="none" stroke="#d26e82" stroke-linecap="round" stroke-width="4"/>
+  <path d="M42 118c8-16 22-24 38-24 17 0 31 8 38 24v18H42Z" fill="#6fd3da"/>
+  <circle cx="108" cy="62" r="8" fill="#ff9cc6"/>
+</svg>

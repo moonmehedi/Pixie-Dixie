@@ -7,7 +7,7 @@ const steps = [
     visual: { kind: "emoji", value: "🌍", caption: "Earth is in danger." },
     turns: [
       { speaker: "pixie", text: "Dixie is coming! Help me save Earth!" },
-      { speaker: "dixie", text: "I will destroy your world!" },
+      { speaker: "dixie", text: "I will destroy your world... ha ha ha!" },
     ],
   },
   {
@@ -17,12 +17,12 @@ const steps = [
     subtitle: "Tap the right word.",
     visual: { kind: "image", value: "assets/cat.svg", caption: "What is this?" },
     turns: [
-      { speaker: "dixie", text: "If you answer this, I will leave Earth. What is this?" },
+      { speaker: "dixie", text: "If you can answer this, maybe I will leave Earth. Ha! What is this?" },
       { speaker: "pixie", text: "Quick! Look at the picture and tap the right word." },
     ],
     questionTurn: { speaker: "pixie", text: "What is this from Earth?" },
     successTurn: { speaker: "pixie", text: "Yes! CAT! We stopped that trick." },
-    failTurn: { speaker: "dixie", text: "Nope. Try again if you can!" },
+    failTurn: { speaker: "dixie", text: "Nope! Try again, little hero... ha ha!" },
     promptId: 1,
     choices: [
       { icon: "assets/cat.svg", label: "CAT", note: "pet", correct: true, iconType: "image" },
@@ -39,7 +39,7 @@ const steps = [
     subtitle: "Listen carefully.",
     visual: { kind: "emoji", value: "🛡️", caption: "Remember this clue." },
     turns: [
-      { speaker: "dixie", text: "First I will break the shield around Earth!" },
+      { speaker: "dixie", text: "First I will break the shield around Earth... ha ha ha!" },
       { speaker: "pixie", text: "Remember that word. Dixie said shield." },
     ],
   },
@@ -50,7 +50,7 @@ const steps = [
     subtitle: "Tap the B word.",
     visual: { kind: "emoji", value: "B", caption: "Listen to the first sound." },
     turns: [
-      { speaker: "dixie", text: "Now I will mix the B sounds too!" },
+      { speaker: "dixie", text: "Now I will mix the B sounds and muddle your brain... ha ha!" },
       { speaker: "pixie", text: "Listen carefully. B..." },
     ],
     questionTurn: { speaker: "pixie", text: "Which word starts with B?" },
@@ -72,7 +72,7 @@ const steps = [
     subtitle: "Tap the D word.",
     visual: { kind: "emoji", value: "D", caption: "Listen to the first sound." },
     turns: [
-      { speaker: "dixie", text: "One last task before I leave Earth." },
+      { speaker: "dixie", text: "One last tricky task before I leave Earth... if you can beat me!" },
       { speaker: "pixie", text: "Listen carefully. D..." },
     ],
     questionTurn: { speaker: "dixie", text: "Which word starts with D?" },
@@ -94,12 +94,12 @@ const steps = [
     subtitle: "Pick the story word.",
     visual: { kind: "emoji", value: "❓", caption: "What word did Dixie say before?" },
     turns: [
-      { speaker: "dixie", text: "You did two more tasks. Do you still remember my secret word?" },
+      { speaker: "dixie", text: "You solved those tasks... but do you remember my secret word? Ha!" },
       { speaker: "pixie", text: "Think back to the earlier story clue." },
     ],
-    questionTurn: { speaker: "dixie", text: "What was the word I said before?" },
+    questionTurn: { speaker: "dixie", text: "Tell me then... what was the word I said before?" },
     successTurn: { speaker: "pixie", text: "Yes! You remembered shield!" },
-    failTurn: { speaker: "dixie", text: "Oops! That was not my secret word." },
+    failTurn: { speaker: "dixie", text: "Ha! That was not my secret word." },
     promptId: 4,
     choices: [
       { icon: "🛡️", label: "SHIELD", note: "story word", correct: true },
@@ -116,7 +116,7 @@ const steps = [
     subtitle: "Mission complete.",
     visual: { kind: "emoji", value: "🎉", caption: "You won the mission." },
     turns: [
-      { speaker: "dixie", text: "Oh no! You won this time!" },
+      { speaker: "dixie", text: "Oh no! You won this time... but I will be back! Ha ha!" },
       { speaker: "pixie", text: "You saved Earth! The shield is bright again!" },
     ],
   },
@@ -167,6 +167,11 @@ class GalaxyRescueGame {
     this.supportPrompt = null;
     this.supportState = null;
     this.resolutionBubble = null;
+    this.availableVoices = [];
+    this.characterVoices = {
+      pixie: null,
+      dixie: null,
+    };
     this.telemetry = [];
     this.canvas = elements.spaceCanvas;
     this.ctx = this.canvas.getContext("2d");
@@ -177,6 +182,7 @@ class GalaxyRescueGame {
   init() {
     this.buildDots();
     this.bindEvents();
+    this.prepareVoices();
     this.setupCanvas();
     this.makeStars();
     this.render();
@@ -202,6 +208,10 @@ class GalaxyRescueGame {
     elements.speakButton.addEventListener("click", () => this.speakCurrent(true));
     elements.voiceButton.addEventListener("click", () => this.toggleVoice());
     elements.restartButton.addEventListener("click", () => this.restart());
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => this.prepareVoices();
+    }
   }
 
   setupCanvas() {
@@ -657,6 +667,89 @@ class GalaxyRescueGame {
     };
   }
 
+  prepareVoices() {
+    if (!("speechSynthesis" in window)) {
+      return;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) {
+      return;
+    }
+
+    this.availableVoices = voices;
+    this.characterVoices.pixie = this.pickVoice(
+      [
+        "zira",
+        "samantha",
+        "victoria",
+        "karen",
+        "moira",
+        "ava",
+        "allison",
+        "female",
+        "girl",
+        "google us english",
+      ],
+      ["male", "david", "mark", "guy", "fred"],
+    );
+
+    this.characterVoices.dixie = this.pickVoice(
+      [
+        "david",
+        "mark",
+        "guy",
+        "fred",
+        "daniel",
+        "male",
+        "google uk english male",
+        "microsoft david",
+      ],
+      ["female", "zira", "samantha", "victoria", "allison"],
+      this.characterVoices.pixie?.name,
+    );
+
+    if (!this.characterVoices.dixie && this.availableVoices.length > 1) {
+      this.characterVoices.dixie = this.availableVoices.find(
+        (voice) => voice.name !== this.characterVoices.pixie?.name && /en/i.test(voice.lang),
+      ) || null;
+    }
+  }
+
+  pickVoice(preferredKeywords, avoidedKeywords, excludeName = "") {
+    const englishVoices = this.availableVoices.filter((voice) => /en/i.test(voice.lang));
+    const candidates = englishVoices.length ? englishVoices : this.availableVoices;
+    const exclude = excludeName.toLowerCase();
+
+    const scored = candidates
+      .filter((voice) => voice.name.toLowerCase() !== exclude)
+      .map((voice) => {
+        const haystack = `${voice.name} ${voice.lang}`.toLowerCase();
+        let score = /en-us/i.test(voice.lang) ? 2 : 0;
+
+        preferredKeywords.forEach((keyword) => {
+          if (haystack.includes(keyword)) {
+            score += 5;
+          }
+        });
+
+        avoidedKeywords.forEach((keyword) => {
+          if (haystack.includes(keyword)) {
+            score -= 4;
+          }
+        });
+
+        if (voice.default) {
+          score += 1;
+        }
+
+        return { voice, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    return scored[0]?.voice || null;
+  }
+
   speakCurrent(countReplay) {
     if (!this.voiceOn || !("speechSynthesis" in window)) {
       return;
@@ -667,12 +760,19 @@ class GalaxyRescueGame {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.92;
-    utterance.pitch = this.currentBubble.speaker === "pixie" ? 1.18 : 0.88;
+    const isPixie = this.currentBubble.speaker === "pixie";
+    utterance.rate = isPixie ? 0.97 : 0.8;
+    utterance.pitch = isPixie ? 1.32 : 0.64;
+    utterance.volume = 1;
 
-    const voice = window.speechSynthesis.getVoices().find((item) => /en/i.test(item.lang));
+    if (!this.availableVoices.length) {
+      this.prepareVoices();
+    }
+
+    const voice = isPixie ? this.characterVoices.pixie : this.characterVoices.dixie;
     if (voice) {
       utterance.voice = voice;
+      utterance.lang = voice.lang;
     }
 
     window.speechSynthesis.cancel();
