@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixie-Dixie | Parent & Therapist Platform</title>
+  <meta
+    name="description"
+    content="Parent and therapist dashboard for reviewing dyslexia risk screening, game analytics, and care follow-up."
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard-shell">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Pixie-Dixie Care Hub</span>
+        <h1>Parent & Therapist Platform</h1>
+        <p class="lede">A realistic screening and progress dashboard built on top of the reading and writing games.</p>
+      </div>
+
+      <div class="topbar__actions">
+        <label class="child-switch">
+          <span>Child profile</span>
+          <select id="childSelect">
+            <option value="demo">Ava Rahman, age 6</option>
+            <option value="focus">Noah Karim, age 7</option>
+          </select>
+        </label>
+        <button id="refreshDataButton" class="ghost-button" type="button">Refresh Game Data</button>
+        <button id="exportButton" class="main-button" type="button">Export Screening Summary</button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <aside class="sidebar">
+        <section class="profile-card">
+          <div class="profile-card__avatar">A</div>
+          <div>
+            <h2 id="childName">Ava Rahman</h2>
+            <p id="childMeta">Age 6 • Grade 1 • Screening profile</p>
+          </div>
+        </section>
+
+        <nav class="nav-tabs" aria-label="Platform navigation">
+          <button class="nav-tab active" data-tab="overview" type="button">Overview</button>
+          <button class="nav-tab" data-tab="analysis" type="button">Analysis</button>
+          <button class="nav-tab" data-tab="diagnosis" type="button">Diagnosis</button>
+          <button class="nav-tab" data-tab="sessions" type="button">Sessions</button>
+          <button class="nav-tab" data-tab="consult" type="button">Consult</button>
+          <button class="nav-tab" data-tab="resources" type="button">Resources</button>
+        </nav>
+
+        <section class="side-panel">
+          <h3>Hackathon Story</h3>
+          <p>This dashboard connects the child-facing game to parent trust, therapist review, and an AI screening narrative.</p>
+        </section>
+
+        <section class="side-panel">
+          <h3>Current Inputs</h3>
+          <ul class="mini-list">
+            <li>Reading mission telemetry</li>
+            <li>Writing mission telemetry</li>
+            <li>b/d confusion signals</li>
+            <li>Retries, hints, and latency</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="content-area">
+        <section class="tab-panel is-active" id="tab-overview">
+          <div class="hero-grid">
+            <article class="metric-card metric-card--accent">
+              <span class="metric-card__label">Screening Risk</span>
+              <strong class="metric-card__value" id="riskPercent">0%</strong>
+              <span class="metric-card__note" id="riskBand">Moderate signal</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-card__label">Evidence Coverage</span>
+              <strong class="metric-card__value" id="coverageValue">0%</strong>
+              <span class="metric-card__note" id="coverageNote">Needs more sessions</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-card__label">Games Completed</span>
+              <strong class="metric-card__value" id="gamesCompleted">0</strong>
+              <span class="metric-card__note" id="gamesNote">Reading and writing missions</span>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-card__label">Next Step</span>
+              <strong class="metric-card__value" id="nextStepShort">Review</strong>
+              <span class="metric-card__note" id="nextStepNote">Suggested clinical handoff</span>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Screening Summary</span>
+                  <h2>Multi-signal child snapshot</h2>
+                </div>
+              </div>
+              <p id="summaryText" class="summary-text"></p>
+              <div class="signal-pills" id="signalPills"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Risk Drivers</span>
+                  <h2>What pushed the score</h2>
+                </div>
+              </div>
+              <div class="driver-list" id="driverList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-analysis">
+          <div class="analysis-grid">
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Reading</span>
+                  <h2>Planet Decoder analytics</h2>
+                </div>
+              </div>
+              <div class="bar-group" id="readingBars"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Writing</span>
+                  <h2>Astro Builder Lab analytics</h2>
+                </div>
+              </div>
+              <div class="bar-group" id="writingBars"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel__head">
+              <div>
+                <span class="section-tag">Cross-domain Pattern</span>
+                <h2>How the model explains the signal</h2>
+              </div>
+            </div>
+            <div class="pattern-grid">
+              <div class="pattern-card">
+                <strong id="patternOneTitle">Reading fluency</strong>
+                <p id="patternOneText"></p>
+              </div>
+              <div class="pattern-card">
+                <strong id="patternTwoTitle">Letter confusion</strong>
+                <p id="patternTwoText"></p>
+              </div>
+              <div class="pattern-card">
+                <strong id="patternThreeTitle">Writing construction</strong>
+                <p id="patternThreeText"></p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="tab-panel" id="tab-diagnosis">
+          <div class="diagnosis-grid">
+            <article class="panel diagnosis-panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Diagnosis Tab</span>
+                  <h2>AI screening risk estimate</h2>
+                </div>
+              </div>
+
+              <div class="risk-gauge" id="riskGauge">
+                <div class="risk-gauge__inner">
+                  <strong id="diagnosisPercent">0%</strong>
+                  <span>Dyslexia Risk</span>
+                </div>
+              </div>
+
+              <div class="diagnosis-copy">
+                <p id="diagnosisNarrative"></p>
+                <p class="diagnosis-note">This is a screening support score, not a clinical diagnosis. Final interpretation should involve a trained professional.</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Explainability</span>
+                  <h2>Evidence behind the percentage</h2>
+                </div>
+              </div>
+              <div class="evidence-list" id="evidenceList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-sessions">
+          <div class="analysis-grid">
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Reading Log</span>
+                  <h2>Latest mission records</h2>
+                </div>
+              </div>
+              <div id="readingTable" class="table-shell"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Writing Log</span>
+                  <h2>Latest mission records</h2>
+                </div>
+              </div>
+              <div id="writingTable" class="table-shell"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-consult">
+          <div class="overview-grid">
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Handoff</span>
+                  <h2>Suggested next care action</h2>
+                </div>
+              </div>
+              <div class="consult-card">
+                <strong id="consultPriority">Therapist review recommended</strong>
+                <p id="consultText"></p>
+                <div class="cta-row">
+                  <button class="main-button" type="button">Book Speech-Language Pathologist</button>
+                  <button class="ghost-button" type="button">Share analytics packet</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Therapist Notes</span>
+                  <h2>Mock expert response</h2>
+                </div>
+              </div>
+              <div class="note-card">
+                <p id="therapistNote"></p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-resources">
+          <div class="resource-grid">
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Parent Library</span>
+                  <h2>What parents can read next</h2>
+                </div>
+              </div>
+              <div class="resource-list">
+                <div class="resource-card">Understanding phonological confusion in early readers</div>
+                <div class="resource-card">How to support b/d practice at home without pressure</div>
+                <div class="resource-card">When a screening score should lead to formal evaluation</div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel__head">
+                <div>
+                  <span class="section-tag">Community</span>
+                  <h2>Safe parent space</h2>
+                </div>
+              </div>
+              <div class="resource-list">
+                <div class="resource-card">Parent discussion feed mockup</div>
+                <div class="resource-card">Moderated questions for therapists</div>
+                <div class="resource-card">Recommended home exercise packs</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
