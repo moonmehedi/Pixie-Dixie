@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Cartoon cat</title>
+  <desc id="desc">A simple orange cat face icon.</desc>
+  <circle cx="64" cy="68" r="38" fill="#ffb22e"/>
+  <path d="M34 46 44 18l18 20" fill="#ffb22e"/>
+  <path d="M94 46 84 18 66 38" fill="#ffb22e"/>
+  <path d="M43 32 47 24l8 9" fill="#ffd979"/>
+  <path d="M85 32 81 24l-8 9" fill="#ffd979"/>
+  <circle cx="50" cy="62" r="6" fill="#171717"/>
+  <circle cx="78" cy="62" r="6" fill="#171717"/>
+  <path d="M64 67c-7 0-12 6-12 12 0 1 1 2 2 2h20c1 0 2-1 2-2 0-6-5-12-12-12Z" fill="#171717"/>
+  <path d="m64 68-7 6h14z" fill="#ff7da6"/>
+  <path d="M26 64h22M24 74h20M80 64h22M82 74h20" stroke="#717171" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 88c10 8 28 8 38 0" fill="none" stroke="#171717" stroke-width="4" stroke-linecap="round"/>
+</svg>

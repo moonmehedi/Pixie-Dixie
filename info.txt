@@ -1,0 +1,160 @@
+
+PIXIE-DIXIE
+Leave pixie dust wherever you go
+
+We are building an AI-powered, space-themed platform for children aged 5 to 12 to support early detection and improvement of dyslexia. The heart of the platform is an interactive game where children strengthen reading, writing, listening, and speaking skills through space missions. As they complete levels, they earn stars, planets, and eventually build their own galaxy. AI personalizes difficulty, analyzes performance patterns for early dyslexia detection, and provides supportive feedback. Parents can create accounts, track progress through dashboards, and book consultations with psychologists and therapists who can access detailed learning analytics. The platform also includes an online dyslexia library with research-based resources and a moderated parent community for sharing experiences and guidance. In the long term, we aim to collaborate with educators and policymakers to design specialized curricula for neurodivergent learners. Our goal is to combine technology, empathy, and healthcare insight to make early intervention accessible and stigma-free.
+
+
+On the basis of books like - Overcoming Dyslexia, Proust and the Squid, and Reading in the Brain:
+
+Imagine reading as a three-part circuit in the left hemisphere:
+
+1.Temporo-parietal region
+
+Breaks words into sounds (phonological processing)
+Example: CAT → /k/ /a/ /t/
+
+2. Occipito-temporal region (Visual Word Form Area)
+
+Recognizes whole words instantly
+Makes reading fast and fluent
+
+3. Inferior frontal gyrus (Broca’s area)
+
+Helps with pronunciation and articulation
+❗ What happens in Dyslexia?
+The back parts (1 & 2) are underactive
+The brain compensates by overusing the front (3)
+
+👉 Result:
+
+Reading becomes slow, effortful, and exhausting
+Letters may seem to “move” or get confused (b/d, p/q)
+Spelling becomes phonetic but inconsistent
+
+This is why a dyslexic child may be intelligent but struggle with reading.
+
+Common symptoms:
+1. Get the works mixed up in nursery rhymes 
+2.Mixes up words and sounds. Ex- beddy tear instead of teddy bear
+3. Trouble saying the letter M,N,R,L
+4. One day they can read or spell very well, whereas the next day they can't 
+5. Struggles to follow spoken step by step instructions 
+6. Struggles with the order of the numbers and the letters (the alphabets)
+7. Overly emotional,prone to angry outbursts 
+8. Family history of dyslexia,such as a dyslexic parent.
+
+Precise breakdown of the game system:
+🌌 The Galaxy Quest Game (4 Skills, One Universe)
+When a child completes all missions, they unlock their Own Galaxy, symbolizing mastery across all four skills.
+1️⃣ Reading Mission: “Planet Decoder”
+Theme: Exploring new planets by decoding alien texts.
+ Objective: Read short passages correctly to unlock planetary gates.
+ Rules:
+Child reads sentences in Open Dyslexic or default font.
+They answer comprehension questions or match words to images.
+AI tracks reading speed, hesitation, and common letter confusions.
+Points:
+Correct comprehension: +10
+Improved reading speed: bonus stars
+Consistent accuracy streak: unlock a planet
+Learning Impact: Improves decoding, word recognition, comprehension.
+AI Use:
+Detects b/d reversals or skipped words.
+Adjusts text complexity automatically.
+Generates personalized reading exercises.
+
+
+3️⃣ Writing Mission: “Astro Builder Lab”
+Theme: Repairing broken spaceship labels and mission logs.
+ Objective: Spell and construct words correctly.
+Rules:
+Object appears (e.g., rocket).
+Child types spelling.
+Phonetic attempts are partially rewarded.
+Points:
+Correct spelling: +20
+Phonetic attempt: +10
+Corrected learning streak: unlock a star cluster
+Learning Impact: Improves spelling patterns and phoneme-grapheme mapping.
+AI Use:
+NLP detects phonetic spelling patterns.
+Identifies dyslexic error trends.
+Suggests micro-lessons for repeated errors.
+
+
+
+
+
+
+In terms of modular AI architecture:
+ A. Personalized Learning Engine
+Model: Reinforcement Learning (contextual bandits)
+Dynamically adjusts difficulty (text complexity, audio speed, spelling tasks)
+Optimizes for engagement + learning gain
+ B. Dyslexia Detection Model
+Model: Supervised learning (Gradient Boosting / LightGBM)
+Input features:
+error patterns (b/d swaps, skips)
+reading latency
+phonetic spelling distance
+Output: risk score + subtype classification
+ C. NLP for Writing Assistance
+Phonetic-aware spell correction
+Use edit distance + phoneme similarity (Double Metaphone / grapheme-to-phoneme models)
+Transformer-lite models for context-aware correction
+ D. Speech Intelligence
+Model: Fine-tuned ASR (like wav2vec)
+Extract:
+pronunciation accuracy
+fluency (pause duration, WPM)
+Use scoring model for feedback
+E. Computer Vision (Optional but strong)
+Object-word association games
+CNN-based lightweight classifiers for real-world object detection tasks
+ F. Analytics Layer
+Time-series modeling for progress tracking
+Clustering to identify learning profiles
+
+ G. AI Moderation + Recommendation
+LLM-based moderation for community
+Recommendation system (collaborative + content-based) for resources
+
+Main features:
+The game (for now - speaking, reading focused), goal is to unlock all levels and gain a galaxy full of planets and celestial bodies. The game is adaptive and customized to each kid according to their symptoms and adaptability. Detection must be pattern-based, consistent, and multi-signal.
+We will be connecting speech-language pathologists, psychiatrists with our platform so that parents can book appointments with them from our platform and can share the analytics of the game with them and the therapists in return can help detect the level of dyslexia of the kids.
+We will build a community on our platform which will act as a safe space for the parents. They can share their experience, react, comment, share posts, relevant articles etc. and chat with other parents here.
+
+Things which helps dyslexic kids:
+Open dyslexic font
+Tinted papers of colors -
+Repetitive exercises
+Note: We compute a composite risk score using weighted performance across reading, writing, and phonological processing tasks, inspired by multi-domain clinical assessment approaches
+ How experts actually decide
+Instead of a formula, clinicians use a:
+“Multi-criteria decision model”
+
+
+
+
+
+They look for:
+Persistent difficulty in reading accuracy/fluency
+Phonological deficits
+Unexpected gap vs age/IQ
+Consistency across tasks
+ It’s more like:
+Pattern recognition + professional judgment
+ (not a single equation)
+ Models similar to our idea:
+Logistic regression classifiers
+Decision trees
+Random Forest / XGBoost
+These models:
+take multiple features (reading time, errors, etc.)
+output a probability of dyslexia
+ That probability = your “risk score”
+
+
+
+

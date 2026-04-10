@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixie-Dixie | Galaxy Rescue Game</title>
+  <meta
+    name="description"
+    content="A simple visual space game for children with dyslexia, featuring Pixie and Dixie."
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
+
+  <div class="game-shell">
+    <header class="hud">
+      <div class="hud__brand">
+        <span class="hud__eyebrow">Save Earth</span>
+        <h1>Pixie-Dixie</h1>
+      </div>
+
+      <div class="hud__center">
+        <div class="mission-dots" id="missionDots" aria-label="Mission progress"></div>
+      </div>
+
+      <div class="hud__actions">
+        <div class="status-pill">
+          <span class="status-pill__label">Stars</span>
+          <strong id="starCount">0</strong>
+        </div>
+        <div class="status-pill">
+          <span class="status-pill__label">Shield</span>
+          <strong id="shieldCount">40%</strong>
+        </div>
+        <button id="voiceButton" class="icon-pill" type="button" aria-pressed="true">🔊</button>
+        <button id="restartButton" class="icon-pill" type="button" aria-label="Restart game">↺</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="character character--pixie" id="pixieSide">
+        <div class="speech speech--left" id="pixieBubble"></div>
+        <div class="character__frame">
+          <div class="character__glow"></div>
+          <img src="character/R.jpeg" alt="Pixie character" class="character__image character__image--pixie">
+        </div>
+        <div class="name-tag">Pixie</div>
+      </section>
+
+      <section class="play-area">
+        <div class="space-objects" aria-hidden="true">
+          <div class="earth-orbit">
+            <div class="earth-core" id="earthCore">
+              <span class="earth-core__beam earth-core__beam--one"></span>
+              <span class="earth-core__beam earth-core__beam--two"></span>
+            </div>
+            <div class="orbiter orbiter--one" id="orbiterOne"></div>
+            <div class="orbiter orbiter--two" id="orbiterTwo"></div>
+          </div>
+        </div>
+
+        <section class="mission-card" id="missionCard">
+          <div class="mission-card__top">
+            <span class="mode-chip" id="modeChip">Ready</span>
+            <span class="level-chip" id="levelChip">Mission 0/4</span>
+          </div>
+
+          <h2 id="missionTitle">Tap Start</h2>
+          <p class="mission-subtitle" id="missionSubtitle">Help Pixie stop Dixie's alien scramble.</p>
+
+          <div class="visual-card" id="visualCard">
+            <div class="visual-card__media" id="visualMedia">🌍</div>
+            <div class="visual-card__caption" id="visualCaption">Earth needs your help.</div>
+          </div>
+
+          <div class="choice-grid" id="choiceGrid"></div>
+
+          <div class="mission-card__actions">
+            <button id="speakButton" class="ghost-button" type="button">Hear</button>
+            <button id="mainButton" class="main-button" type="button">Start</button>
+          </div>
+
+          <div class="feedback-strip" id="feedbackStrip">Pixie is ready.</div>
+        </section>
+      </section>
+
+      <section class="character character--dixie" id="dixieSide">
+        <div class="speech speech--right" id="dixieBubble"></div>
+        <div class="character__frame character__frame--dixie">
+          <div class="character__glow"></div>
+          <img src="character/OIP.webp" alt="Dixie character" class="character__image character__image--dixie">
+        </div>
+        <div class="name-tag name-tag--dixie">Dixie</div>
+      </section>
+    </main>
+
+    <div class="start-overlay" id="startOverlay">
+      <div class="start-card">
+        <span class="start-card__eyebrow">Galaxy Rescue</span>
+        <h2>Help Pixie save Earth</h2>
+        <p>Dixie has mixed the clues. Tap the right answer to fix them.</p>
+        <button id="overlayStart" class="main-button" type="button">Play</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="liveRegion" class="sr-only" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

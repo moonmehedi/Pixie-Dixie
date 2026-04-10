@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Blue cap</title>
+  <desc id="desc">A simple blue baseball cap icon.</desc>
+  <path d="M28 68c0-22 16-38 36-38s36 16 36 38v8H28z" fill="#4d86ff"/>
+  <path d="M98 72c9 0 16 6 16 14H72c0-8 12-14 26-14Z" fill="#2f63d6"/>
+  <path d="M46 38c10-4 24-4 36 0" fill="none" stroke="#8cb2ff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30 78h82c0 10-8 18-18 18H48c-10 0-18-8-18-18Z" fill="#3c72ea"/>
+</svg>
