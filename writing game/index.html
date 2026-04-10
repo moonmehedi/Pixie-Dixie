@@ -33,6 +33,7 @@
           <span class="status-pill__label">Ship</span>
           <strong id="shipCount">34%</strong>
         </div>
+        <button id="focusTrackerToggle" class="ghost-button ghost-button--focus" type="button" aria-pressed="false">Eye Tracker Off</button>
         <button id="voiceButton" class="icon-pill" type="button" aria-pressed="true">🔊</button>
         <button id="restartButton" class="icon-pill" type="button" aria-label="Restart game">↺</button>
       </div>
@@ -115,6 +116,48 @@
 
   <div id="liveRegion" class="sr-only" aria-live="polite"></div>
 
+  <aside class="focus-tracker" id="focusTrackerPanel" hidden>
+    <div class="focus-tracker__header">
+      <div>
+        <span class="focus-tracker__eyebrow">Attention AI</span>
+        <h3>Focus Tracker</h3>
+      </div>
+      <span class="focus-tracker__badge" id="focusTrackerBadge">Idle</span>
+    </div>
+
+    <div class="focus-tracker__camera" id="focusTrackerCamera">
+      <div class="focus-tracker__placeholder" id="focusTrackerPlaceholder">
+        Turn on eye tracking to open the live camera and pupil map.
+      </div>
+      <canvas id="focusTrackerLandmarks" class="focus-tracker__landmarks" width="320" height="240"></canvas>
+    </div>
+
+    <div class="focus-tracker__stats">
+      <div class="focus-tracker__stat">
+        <span>Status</span>
+        <strong id="focusTrackerDetail">Tracker is off.</strong>
+      </div>
+      <div class="focus-tracker__stat">
+        <span>Alert In</span>
+        <strong id="focusTrackerTimerValue">5.0s</strong>
+      </div>
+    </div>
+
+    <div class="focus-tracker__progress">
+      <span id="focusTrackerProgressBar"></span>
+    </div>
+
+    <div class="focus-tracker__map-shell">
+      <div class="focus-tracker__map-head">
+        <span>Gaze Map</span>
+        <strong id="focusTrackerCoordinates">Waiting for eyes...</strong>
+      </div>
+      <canvas id="focusTrackerMap" width="280" height="170"></canvas>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="focus-tracker.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

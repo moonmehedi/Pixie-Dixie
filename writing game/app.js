@@ -167,6 +167,7 @@ const elements = {
   partsCount: document.getElementById("partsCount"),
   shipCount: document.getElementById("shipCount"),
   voiceButton: document.getElementById("voiceButton"),
+  focusTrackerToggle: document.getElementById("focusTrackerToggle"),
   restartButton: document.getElementById("restartButton"),
   pixieSide: document.getElementById("pixieSide"),
   dixieSide: document.getElementById("dixieSide"),
@@ -196,6 +197,16 @@ const elements = {
   earthCore: document.getElementById("earthCore"),
   orbiterOne: document.getElementById("orbiterOne"),
   orbiterTwo: document.getElementById("orbiterTwo"),
+  focusTrackerPanel: document.getElementById("focusTrackerPanel"),
+  focusTrackerBadge: document.getElementById("focusTrackerBadge"),
+  focusTrackerDetail: document.getElementById("focusTrackerDetail"),
+  focusTrackerTimerValue: document.getElementById("focusTrackerTimerValue"),
+  focusTrackerProgressBar: document.getElementById("focusTrackerProgressBar"),
+  focusTrackerCoordinates: document.getElementById("focusTrackerCoordinates"),
+  focusTrackerCamera: document.getElementById("focusTrackerCamera"),
+  focusTrackerPlaceholder: document.getElementById("focusTrackerPlaceholder"),
+  focusTrackerLandmarks: document.getElementById("focusTrackerLandmarks"),
+  focusTrackerMap: document.getElementById("focusTrackerMap"),
 };
 
 class ShipRepairWritingGame {
@@ -221,6 +232,7 @@ class ShipRepairWritingGame {
     this.ctx = this.canvas.getContext("2d");
     this.starscape = [];
     this.startTime = performance.now();
+    this.focusTracker = null;
   }
 
   init() {
@@ -229,6 +241,7 @@ class ShipRepairWritingGame {
     this.prepareVoices();
     this.setupCanvas();
     this.makeStars();
+    this.setupFocusTracker();
     this.render();
     this.loop(performance.now());
     window.addEventListener("resize", () => {
@@ -236,6 +249,30 @@ class ShipRepairWritingGame {
       this.makeStars();
     });
     window.pixieDixieWritingTelemetry = this.telemetry;
+  }
+
+  setupFocusTracker() {
+    if (!window.FocusTracker) {
+      return;
+    }
+
+    this.focusTracker = new window.FocusTracker({
+      toggleButton: elements.focusTrackerToggle,
+      panel: elements.focusTrackerPanel,
+      badge: elements.focusTrackerBadge,
+      detail: elements.focusTrackerDetail,
+      timerValue: elements.focusTrackerTimerValue,
+      progressBar: elements.focusTrackerProgressBar,
+      coordinates: elements.focusTrackerCoordinates,
+      cameraHost: elements.focusTrackerCamera,
+      placeholder: elements.focusTrackerPlaceholder,
+      landmarkCanvas: elements.focusTrackerLandmarks,
+      mapCanvas: elements.focusTrackerMap,
+      distractionThreshold: 5000,
+      onDistracted: (event) => this.handleFocusLoss(event),
+    });
+
+    this.focusTracker.init();
   }
 
   buildDots() {
@@ -813,8 +850,20 @@ class ShipRepairWritingGame {
       return;
     }
 
+    this.speakLine(text, this.currentBubble.speaker);
+
+    if (countReplay && this.activeTask) {
+      this.activeTask.replays += 1;
+    }
+  }
+
+  speakLine(text, speaker = "pixie") {
+    if (!this.voiceOn || !("speechSynthesis" in window) || !text) {
+      return;
+    }
+
     const utterance = new SpeechSynthesisUtterance(text);
-    const isPixie = this.currentBubble.speaker === "pixie";
+    const isPixie = speaker === "pixie";
     utterance.rate = isPixie ? 0.98 : 0.8;
     utterance.pitch = isPixie ? 1.3 : 0.64;
     utterance.volume = 1;
@@ -831,10 +880,13 @@ class ShipRepairWritingGame {
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
+  }
 
-    if (countReplay && this.activeTask) {
-      this.activeTask.replays += 1;
-    }
+  handleFocusLoss(event) {
+    elements.feedbackStrip.textContent = "Please save me. Eyes are off the mission screen.";
+    elements.feedbackStrip.className = "feedback-strip warn";
+    this.announce(`Focus warning. ${event.reason} Please save me.`);
+    this.speakLine("Please save me", "pixie");
   }
 
   toggleVoice() {
@@ -865,6 +917,9 @@ class ShipRepairWritingGame {
     window.pixieDixieWritingTelemetry = this.telemetry;
     window.localStorage.removeItem("pixieDixieWritingTelemetry");
     elements.startOverlay.classList.remove("hidden");
+    if (this.focusTracker?.enabled) {
+      this.focusTracker.stop();
+    }
     this.render();
   }
 
