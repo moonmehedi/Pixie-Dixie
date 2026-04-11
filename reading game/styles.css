@@ -20,6 +20,8 @@
   --radius-lg: 24px;
   --radius-md: 18px;
   --ease: 220ms ease;
+  --font-display: "Fredoka", "Comic Sans MS", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito", "Trebuchet MS", "Verdana", sans-serif;
 }
 
 * {
@@ -34,16 +36,14 @@ body {
 
 body {
   overflow: hidden;
-  font-family: "Trebuchet MS", "Verdana", sans-serif;
+  font-family: var(--font-body);
   color: var(--white);
-  background:
-    radial-gradient(circle at top left, rgba(255, 184, 90, 0.15), transparent 25%),
-    radial-gradient(circle at top right, rgba(100, 200, 255, 0.18), transparent 28%),
-    linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  background: url("../assets/background.jpeg") center center / cover no-repeat;
 }
 
 button {
   font: inherit;
+  font-family: inherit;
 }
 
 .space-canvas {
@@ -62,17 +62,6 @@ button {
   overflow: hidden;
 }
 
-.game-shell::before {
-  content: "";
-  position: absolute;
-  inset: auto 12% 8% 12%;
-  height: 9rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(28, 77, 116, 0.48), transparent 72%);
-  filter: blur(24px);
-  pointer-events: none;
-}
-
 .hud {
   position: relative;
   z-index: 2;
@@ -88,8 +77,9 @@ button {
   margin: 0.15rem 0 0;
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 0.95;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-family: var(--font-display);
 }
 
 .hud__eyebrow,
@@ -100,6 +90,7 @@ button {
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--mint);
+  font-family: var(--font-display);
 }
 
 .hud__center {
@@ -177,6 +168,7 @@ button {
 .status-pill strong {
   font-size: 1.1rem;
   color: var(--gold);
+  font-family: var(--font-display);
 }
 
 .icon-pill,
@@ -307,6 +299,8 @@ button {
   color: #fff6db;
   font-weight: 900;
   font-size: 1.2rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
 }
 
 .name-tag--dixie {
@@ -328,6 +322,8 @@ button {
   font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.5;
+  letter-spacing: 0.01em;
+  font-family: var(--font-display);
   opacity: 0.55;
   transform: translateY(0);
   transition: opacity var(--ease), transform var(--ease);
@@ -488,6 +484,7 @@ button {
   background: rgba(255, 255, 255, 0.06);
   font-size: 0.88rem;
   font-weight: 800;
+  font-family: var(--font-display);
 }
 
 .mode-chip {
@@ -503,6 +500,7 @@ button {
   font-size: clamp(1.7rem, 3vw, 2.35rem);
   line-height: 1.05;
   text-align: center;
+  font-family: var(--font-display);
 }
 
 .mission-subtitle {
@@ -594,6 +592,7 @@ button {
   font-size: 0.96rem;
   font-weight: 700;
   color: var(--soft);
+  font-family: var(--font-display);
 }
 
 .choice-grid {
@@ -631,6 +630,7 @@ button {
   display: block;
   font-size: 1.18rem;
   letter-spacing: 0.04em;
+  font-family: var(--font-display);
 }
 
 .choice-button__text span {
@@ -668,6 +668,7 @@ button {
   line-height: 1.4;
   font-weight: 700;
   font-size: 0.95rem;
+  font-family: var(--font-display);
 }
 
 .feedback-strip.good {
@@ -688,18 +689,33 @@ button {
 
 .main-button,
 .ghost-button {
-  min-height: 3.25rem;
+  min-height: 3.75rem;
   padding: 0 1.25rem;
   border-radius: 20px;
   font-size: 1rem;
   font-weight: 900;
+  font-family: var(--font-display);
 }
 
 .main-button {
   flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   color: #102037;
   background: linear-gradient(135deg, var(--gold), var(--orange));
+}
+
+.main-button__icon {
+  display: block;
+  height: clamp(3rem, 5vw, 3.6rem);
+  width: auto;
+  filter: drop-shadow(0 3px 8px rgba(16, 32, 55, 0.18));
+}
+
+.start-card .main-button__icon {
+  height: clamp(2.1rem, 5vw, 2.6rem);
 }
 
 .ghost-button {
@@ -740,6 +756,7 @@ button {
 .start-card h2 {
   margin: 0.6rem 0 0;
   font-size: 2rem;
+  font-family: var(--font-display);
 }
 
 .start-card p {

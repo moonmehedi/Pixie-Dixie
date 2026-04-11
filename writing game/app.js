@@ -164,6 +164,8 @@ const taskCount = steps.filter((step) => step.type === "task").length;
 
 const elements = {
   missionDots: document.getElementById("missionDots"),
+  starPill: document.getElementById("starPill"),
+  starCount: document.getElementById("starCount"),
   partsCount: document.getElementById("partsCount"),
   shipCount: document.getElementById("shipCount"),
   voiceButton: document.getElementById("voiceButton"),
@@ -207,6 +209,7 @@ const elements = {
   focusTrackerPlaceholder: document.getElementById("focusTrackerPlaceholder"),
   focusTrackerLandmarks: document.getElementById("focusTrackerLandmarks"),
   focusTrackerMap: document.getElementById("focusTrackerMap"),
+  rewardLayer: document.getElementById("rewardLayer"),
 };
 
 class ShipRepairWritingGame {
@@ -214,6 +217,7 @@ class ShipRepairWritingGame {
     this.stepIndex = 0;
     this.turnIndex = 0;
     this.phase = "turns";
+    this.stars = 0;
     this.parts = 0;
     this.ship = 34;
     this.voiceOn = true;
@@ -324,25 +328,6 @@ class ShipRepairWritingGame {
 
   drawSpace() {
     this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    const gradient = this.ctx.createLinearGradient(0, 0, 0, window.innerHeight);
-    gradient.addColorStop(0, "#0d213b");
-    gradient.addColorStop(1, "#06111f");
-    this.ctx.fillStyle = gradient;
-    this.ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
-
-    for (const star of this.starscape) {
-      this.ctx.beginPath();
-      this.ctx.fillStyle = `rgba(255,255,255,${star.glow})`;
-      this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-      this.ctx.fill();
-
-      star.y += star.speed;
-      if (star.y > window.innerHeight + 2) {
-        star.y = -6;
-        star.x = Math.random() * window.innerWidth;
-      }
-    }
   }
 
   animateScene(timestamp) {
@@ -396,6 +381,16 @@ class ShipRepairWritingGame {
     return `Mission ${this.upcomingTaskNumber()}/${taskCount}`;
   }
 
+  setMainButtonContent(text) {
+    let icon = "right-arrow.png";
+    if (text === "Play Again" || text === "Start") icon = "play-button.png";
+    else if (text === "Continue") icon = "continue.png";
+    else if (text.includes("Writing") || text.includes("Check") || text.includes("Finish")) icon = "show-task.png";
+    
+    elements.mainButton.innerHTML = `<img src="../assets/${icon}" alt="${text}" style="height: 2.5rem; width: auto;">`;
+    elements.mainButton.setAttribute("aria-label", text);
+  }
+
   render() {
     const step = this.currentStep;
     elements.modeChip.textContent = step.mode;
@@ -403,6 +398,7 @@ class ShipRepairWritingGame {
     elements.missionTitle.textContent = step.title;
     elements.missionSubtitle.textContent = step.subtitle;
     elements.visualCaption.textContent = step.visual.caption;
+    elements.starCount.textContent = String(this.stars);
     elements.partsCount.textContent = String(this.parts);
     elements.shipCount.textContent = `${Math.max(10, Math.round(this.ship))}%`;
     elements.choiceGrid.innerHTML = "";
@@ -420,7 +416,8 @@ class ShipRepairWritingGame {
       const isLastTurn = this.turnIndex >= step.turns.length - 1;
       elements.feedbackStrip.textContent = "Listen to the conversation.";
       elements.feedbackStrip.className = "feedback-strip";
-      elements.mainButton.textContent = this.stepIndex === steps.length - 1 && isLastTurn ? "Play Again" : isLastTurn ? "Continue" : "Next";
+      const text = this.stepIndex === steps.length - 1 && isLastTurn ? "Play Again" : isLastTurn ? "Continue" : "Next";
+      this.setMainButtonContent(text);
       this.currentBubble = this.currentTurn || { speaker: "pixie", text: "" };
     } else if (this.phase === "turns") {
       this.currentEntry = [];
@@ -429,7 +426,8 @@ class ShipRepairWritingGame {
       const isLastTurn = this.turnIndex >= step.turns.length - 1;
       elements.feedbackStrip.textContent = "Listen to the conversation.";
       elements.feedbackStrip.className = "feedback-strip";
-      elements.mainButton.textContent = isLastTurn ? "Show Writing" : "Next";
+      const text = isLastTurn ? "Show Writing" : "Next";
+      this.setMainButtonContent(text);
       this.currentBubble = this.currentTurn || { speaker: "pixie", text: "" };
     } else if (this.phase === "question") {
       if (!this.activeTask) {
@@ -453,13 +451,14 @@ class ShipRepairWritingGame {
       elements.feedbackStrip.className = "feedback-strip";
       elements.eraseButton.hidden = false;
       elements.eraseButton.disabled = this.currentEntry.length === 0;
-      elements.mainButton.textContent = step.taskKind === "sentence" ? "Check Sentence" : "Check Word";
+      this.setMainButtonContent(step.taskKind === "sentence" ? "Check Sentence" : "Check Word");
     } else {
       this.renderCompleteBoard(step);
       this.currentBubble = this.resolutionBubble || step.successTurn || { speaker: "pixie", text: step.success };
       elements.feedbackStrip.textContent = "Great job. Move to the next repair part.";
       elements.feedbackStrip.className = "feedback-strip good";
-      elements.mainButton.textContent = this.stepIndex === steps.length - 1 ? "Play Again" : this.stepIndex === steps.length - 2 ? "Finish Mission" : "Next Part";
+      const text = this.stepIndex === steps.length - 1 ? "Play Again" : this.stepIndex === steps.length - 2 ? "Finish Mission" : "Next Part";
+      this.setMainButtonContent(text);
     }
 
     this.updateDots();
@@ -716,8 +715,11 @@ class ShipRepairWritingGame {
     const correct = guess.length === step.answer.length && guess.every((token, index) => token === step.answer[index]);
 
     if (correct) {
+      const launchRect = this.getRewardLaunchRect();
+      const starsEarned = this.calculateStarReward();
       this.activeTask.hits = 1;
       this.activeTask.finished = true;
+      this.stars += starsEarned;
       this.parts += 1;
       this.ship = Math.min(100, this.ship + 14 - this.activeTask.misses * 2);
       this.resolutionBubble = step.successTurn || { speaker: "pixie", text: step.success };
@@ -727,6 +729,7 @@ class ShipRepairWritingGame {
       this.saveTelemetry(step, guess);
       this.phase = "resolved";
       this.render();
+      this.launchStarReward(starsEarned, launchRect);
       this.speakCurrent(false);
       this.announce(this.resolutionBubble.text);
       return;
@@ -754,6 +757,96 @@ class ShipRepairWritingGame {
     return tokens.join("");
   }
 
+  calculateStarReward() {
+    if (!this.activeTask) {
+      return 1;
+    }
+
+    if (this.activeTask.misses === 0) {
+      return 3;
+    }
+
+    if (this.activeTask.misses === 1) {
+      return 2;
+    }
+
+    return 1;
+  }
+
+  getRewardLaunchRect() {
+    const source = elements.answerDisplay?.getBoundingClientRect();
+    const fallback = elements.missionCard?.getBoundingClientRect();
+    return source || fallback || new DOMRect(window.innerWidth / 2, window.innerHeight / 2, 0, 0);
+  }
+
+  launchStarReward(starsEarned, launchRect) {
+    if (!elements.rewardLayer || !elements.starPill) {
+      return;
+    }
+
+    const targetRect = elements.starPill.getBoundingClientRect();
+    const totalStars = Math.max(starsEarned + 2, 5);
+
+    for (let index = 0; index < totalStars; index += 1) {
+      this.spawnRewardStar({
+        index,
+        totalStars,
+        starsEarned,
+        launchRect,
+        targetRect,
+      });
+    }
+
+    elements.starPill.classList.remove("status-pill--celebrate");
+    void elements.starPill.offsetWidth;
+    elements.starPill.classList.add("status-pill--celebrate");
+    window.setTimeout(() => elements.starPill.classList.remove("status-pill--celebrate"), 750);
+  }
+
+  spawnRewardStar({ index, totalStars, starsEarned, launchRect, targetRect }) {
+    const star = document.createElement("div");
+    star.className = "reward-star";
+    star.textContent = "★";
+    star.style.left = `${launchRect.left + launchRect.width / 2}px`;
+    star.style.top = `${launchRect.top + launchRect.height / 2}px`;
+    star.style.setProperty("--star-size", `${1.1 + Math.random() * 0.9}rem`);
+    elements.rewardLayer.appendChild(star);
+
+    const spreadX = (Math.random() - 0.5) * 180;
+    const spreadY = -70 - Math.random() * 70;
+    const targetX = targetRect.left + targetRect.width / 2 - (launchRect.left + launchRect.width / 2);
+    const targetY = targetRect.top + targetRect.height / 2 - (launchRect.top + launchRect.height / 2);
+    const delay = index * 70;
+    const duration = 820 + Math.random() * 240;
+    const scaleBoost = index < starsEarned ? 1.15 : 0.92;
+
+    star.animate(
+      [
+        {
+          transform: "translate(-50%, -50%) translate(0px, 0px) scale(0.55) rotate(0deg)",
+          opacity: 0,
+        },
+        {
+          transform: `translate(-50%, -50%) translate(${spreadX}px, ${spreadY}px) scale(${scaleBoost}) rotate(${(index + 1) * 22}deg)`,
+          opacity: 1,
+          offset: 0.42,
+        },
+        {
+          transform: `translate(-50%, -50%) translate(${targetX}px, ${targetY}px) scale(0.32) rotate(${(index + 1) * 90}deg)`,
+          opacity: 0,
+        },
+      ],
+      {
+        duration,
+        delay,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      },
+    ).finished.finally(() => {
+      star.remove();
+    });
+  }
+
   saveTelemetry(step, guess) {
     const elapsed = Math.round(performance.now() - this.activeTask.startedAt);
     const accuracy = this.activeTask.checks ? this.activeTask.hits / this.activeTask.checks : 0;
@@ -772,6 +865,7 @@ class ShipRepairWritingGame {
       replayCount: this.activeTask.replays,
       responseMs: elapsed,
       hintUsed: this.activeTask.misses > 0,
+      starsEarned: this.calculateStarReward(),
     });
 
     window.pixieDixieWritingTelemetry = this.telemetry;
@@ -905,6 +999,7 @@ class ShipRepairWritingGame {
     this.stepIndex = 0;
     this.turnIndex = 0;
     this.phase = "turns";
+    this.stars = 0;
     this.parts = 0;
     this.ship = 34;
     this.activeTask = null;
@@ -916,6 +1011,7 @@ class ShipRepairWritingGame {
     this.startTime = performance.now();
     window.pixieDixieWritingTelemetry = this.telemetry;
     window.localStorage.removeItem("pixieDixieWritingTelemetry");
+    elements.rewardLayer.innerHTML = "";
     elements.startOverlay.classList.remove("hidden");
     if (this.focusTracker?.enabled) {
       this.focusTracker.stop();

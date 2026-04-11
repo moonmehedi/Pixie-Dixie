@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixie-Dixie | Find a Therapist</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="../landing page/index.html"><strong>Pixie-Dixie Care</strong></a>
+    </div>
+    <nav class="topbar__nav">
+      <a href="../landing page/index.html">Home</a>
+      <a href="../parent therapist platform/index.html">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero-section">
+      <h1>Find Specialized Support</h1>
+      <p>Connect with compassionate professionals to support your child's journey with reading, writing, and early development.</p>
+    </section>
+
+    <section class="filters">
+      <button class="filter-btn active" data-filter="all">All Specialists</button>
+      <button class="filter-btn" data-filter="Psychiatrist">Psychiatrists</button>
+      <button class="filter-btn" data-filter="Psychologist">Psychologists</button>
+      <button class="filter-btn" data-filter="Speech Delay">Speech Delay</button>
+      <button class="filter-btn" data-filter="Writing Issues">Writing Issues</button>
+    </section>
+
+    <section class="doctor-grid" id="doctor-list">
+      <!-- Cards rendered with JS -->
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

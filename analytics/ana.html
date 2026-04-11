@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixie-Dixie Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121933;
+      --card-2:#0f1630;
+      --text:#eef3ff;
+      --muted:#9aa6c7;
+      --line:rgba(255,255,255,0.08);
+      --accent:#7dd3fc;
+      --accent-2:#a78bfa;
+      --accent-3:#34d399;
+      --accent-4:#f59e0b;
+      --danger:#fb7185;
+      --radius:20px;
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Inter, Arial, sans-serif;
+    }
+
+    body{
+      background:linear-gradient(180deg, #070b16 0%, #0b1020 100%);
+      color:var(--text);
+      min-height:100vh;
+      padding:24px;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .title{
+      font-size:28px;
+      font-weight:700;
+      letter-spacing:-0.02em;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      font-size:14px;
+      margin-top:4px;
+    }
+
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid var(--line);
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:16px;
+      margin-bottom:20px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+    }
+
+    .metric-label{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .metric-value{
+      font-size:32px;
+      font-weight:700;
+      letter-spacing:-0.03em;
+    }
+
+    .metric-sub{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.4fr 1fr;
+      gap:16px;
+      margin-bottom:16px;
+    }
+
+    .chart-card{
+      background:var(--card-2);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:16px 16px 10px 16px;
+      min-height:340px;
+    }
+
+    .chart-title{
+      font-size:15px;
+      font-weight:600;
+      margin-bottom:12px;
+      color:#dbe7ff;
+    }
+
+    .chart-wrap{
+      position:relative;
+      height:270px;
+    }
+
+    .bottom-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+
+    @media (max-width: 980px){
+      .cards{
+        grid-template-columns:repeat(2, 1fr);
+      }
+      .grid,
+      .bottom-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 560px){
+      body{
+        padding:14px;
+      }
+      .cards{
+        grid-template-columns:1fr;
+      }
+      .metric-value{
+        font-size:28px;
+      }
+      .title{
+        font-size:22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="title">Pixie-Dixie Analytics</div>
+        <div class="subtitle">Core report</div>
+      </div>
+      <div class="pill">Child ID: PDX-008</div>
+    </div>
+
+    <section class="cards">
+      <div class="card">
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-value">74%</div>
+        <div class="metric-sub">overall</div>
+      </div>
+
+      <div class="card">
+        <div class="metric-label">Risk</div>
+        <div class="metric-value">66</div>
+        <div class="metric-sub">moderate</div>
+      </div>
+
+      <div class="card">
+        <div class="metric-label">Completion</div>
+        <div class="metric-value">91%</div>
+        <div class="metric-sub">missions</div>
+      </div>
+
+      <div class="card">
+        <div class="metric-label">Streak</div>
+        <div class="metric-value">5</div>
+        <div class="metric-sub">sessions</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="chart-card">
+        <div class="chart-title">Session Trend</div>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Skills</div>
+        <div class="chart-wrap">
+          <canvas id="skillsChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="chart-card">
+        <div class="chart-title">Hits vs Misses</div>
+        <div class="chart-wrap">
+          <canvas id="hitsMissesChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Risk Trend</div>
+        <div class="chart-wrap">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    Chart.defaults.color = "#9aa6c7";
+    Chart.defaults.borderColor = "rgba(255,255,255,0.08)";
+    Chart.defaults.font.family = "Inter, Arial, sans-serif";
+
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: ["S1", "S2", "S3", "S4", "S5", "S6"],
+        datasets: [{
+          label: "Score",
+          data: [62, 66, 69, 73, 76, 79],
+          borderColor: "#7dd3fc",
+          backgroundColor: "rgba(125, 211, 252, 0.18)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointHoverRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: 100,
+            ticks: { stepSize: 20 }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("skillsChart"), {
+      type: "bar",
+      data: {
+        labels: ["Read", "Write", "Listen", "Speak"],
+        datasets: [{
+          data: [79, 63, 84, 68],
+          backgroundColor: ["#7dd3fc", "#fb7185", "#34d399", "#a78bfa"],
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: 100,
+            ticks: { stepSize: 20 }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("hitsMissesChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["Hits", "Misses"],
+        datasets: [{
+          data: [162, 58],
+          backgroundColor: ["#34d399", "#fb7185"],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "72%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              boxWidth: 12,
+              boxHeight: 12
+            }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("riskChart"), {
+      type: "line",
+      data: {
+        labels: ["S1", "S2", "S3", "S4", "S5", "S6"],
+        datasets: [{
+          label: "Risk",
+          data: [61, 63, 64, 65, 65, 66],
+          borderColor: "#f59e0b",
+          backgroundColor: "rgba(245, 158, 11, 0.16)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointHoverRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            suggestedMax: 100,
+            ticks: { stepSize: 20 }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -25,6 +25,10 @@
       </div>
 
       <div class="hud__actions">
+        <div class="status-pill status-pill--stars" id="starPill">
+          <span class="status-pill__label">Stars</span>
+          <strong id="starCount">0</strong>
+        </div>
         <div class="status-pill">
           <span class="status-pill__label">Parts</span>
           <strong id="partsCount">0</strong>
@@ -44,7 +48,7 @@
         <div class="speech speech--left" id="pixieBubble"></div>
         <div class="character__frame">
           <div class="character__glow"></div>
-          <img src="character/R.jpeg" alt="Pixie character" class="character__image character__image--pixie">
+          <img src="character/pixie.png" alt="Pixie character" class="character__image character__image--pixie">
         </div>
         <div class="name-tag">Pixie</div>
       </section>
@@ -89,7 +93,7 @@
           <div class="mission-card__actions">
             <button id="speakButton" class="ghost-button" type="button">Hear</button>
             <button id="eraseButton" class="ghost-button" type="button">Erase</button>
-            <button id="mainButton" class="main-button" type="button">Start</button>
+            <button id="mainButton" class="main-button" type="button" aria-label="Start"><img src="../assets/play-button.png" alt="Start" style="height: 2.5rem; width: auto;"></button>
           </div>
         </section>
       </section>
@@ -98,7 +102,7 @@
         <div class="speech speech--right" id="dixieBubble"></div>
         <div class="character__frame character__frame--dixie">
           <div class="character__glow"></div>
-          <img src="character/OIP.webp" alt="Dixie character" class="character__image character__image--dixie">
+          <img src="character/dixie.png" alt="Dixie character" class="character__image character__image--dixie">
         </div>
         <div class="name-tag name-tag--dixie">Dixie</div>
       </section>
@@ -109,9 +113,11 @@
         <span class="start-card__eyebrow">Ship Repair</span>
         <h2>Help Pixie fix the spaceship</h2>
         <p>Dixie scrambled the repair words. Write them to rebuild Pixie's ship.</p>
-        <button id="overlayStart" class="main-button" type="button">Play</button>
+        <button id="overlayStart" class="main-button" type="button" aria-label="Play"><img src="../assets/play-button.png" alt="Play" style="height: 1.5rem; width: auto;"></button>
       </div>
     </div>
+
+    <div id="rewardLayer" class="reward-layer" aria-hidden="true"></div>
   </div>
 
   <div id="liveRegion" class="sr-only" aria-live="polite"></div>

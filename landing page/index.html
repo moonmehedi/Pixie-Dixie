@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixie-Dixie</title>
+  <meta
+    name="description"
+    content="Pixie-Dixie landing page with links to the main platform areas."
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong>Pixie-Dixie</strong>
+      </div>
+
+      <nav class="topbar__nav" aria-label="Primary navigation">
+        <a href="../lets play/index.html?game=reading">Game</a>
+        <a href="../parent therapist platform/index.html">Analytics</a>
+        <a href="../therapists/index.html">Therapists</a>
+        <a href="#community">Community</a>
+        <a href="#library">Library</a>
+      </nav>
+
+      <div class="account-actions">
+        <button class="account-button account-button--ghost" type="button">Login</button>
+        <button class="account-button" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="hero">
+        <div class="hero__content">
+          <h1>Choose a workspace.</h1>
+        </div>
+      </section>
+
+      <section class="card-grid">
+        <article class="nav-card nav-card--primary nav-card--game">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">01</span>
+              <span class="nav-card__tag">Core</span>
+            </div>
+            <h3>Pixie-Dixie Game</h3>
+            <p>Open the reading and writing games.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="../lets play/index.html?game=reading">Reading Game</a>
+              <a class="nav-link nav-link--accent" href="../lets play/index.html?game=writing">Writing Game</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="nav-card nav-card--therapist" id="therapist">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">02</span>
+              <span class="nav-card__tag">Care</span>
+            </div>
+            <h3>Find a Therapist</h3>
+            <p>Connect with experts for specialized support.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="../therapists/index.html">Find Experts</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="nav-card nav-card--admin">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">03</span>
+              <span class="nav-card__tag">Control</span>
+            </div>
+            <h3>Admin</h3>
+            <p>Manage platform settings and operations.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="#admin">Open Panel</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="nav-card nav-card--analytics">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">04</span>
+              <span class="nav-card__tag">Insights</span>
+            </div>
+            <h3>Analytics</h3>
+            <p>Review performance and attention data.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="../parent therapist platform/index.html">Open Dashboard</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="nav-card nav-card--community" id="community">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">05</span>
+              <span class="nav-card__tag">Support</span>
+            </div>
+            <h3>Community</h3>
+            <p>Connect with parents and caregivers.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="#community-space">Open Space</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="nav-card nav-card--library" id="library">
+          <div class="nav-card__body">
+            <div class="nav-card__top">
+              <span class="nav-card__icon">06</span>
+              <span class="nav-card__tag">Resources</span>
+            </div>
+            <h3>Online Library</h3>
+            <p>Browse guides and learning resources.</p>
+            <div class="nav-card__actions">
+              <a class="nav-link nav-link--primary" href="#library-space">Open Library</a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

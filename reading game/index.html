@@ -8,6 +8,12 @@
     name="description"
     content="A simple visual space game for children with dyslexia, featuring Pixie and Dixie."
   >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  >
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -43,7 +49,7 @@
         <div class="speech speech--left" id="pixieBubble"></div>
         <div class="character__frame">
           <div class="character__glow"></div>
-          <img src="character/R.jpeg" alt="Pixie character" class="character__image character__image--pixie">
+          <img src="character/pixie.png" alt="Pixie character" class="character__image character__image--pixie">
         </div>
         <div class="name-tag">Pixie</div>
       </section>
@@ -78,7 +84,7 @@
 
           <div class="mission-card__actions">
             <button id="speakButton" class="ghost-button" type="button">Hear</button>
-            <button id="mainButton" class="main-button" type="button">Start</button>
+            <button id="mainButton" class="main-button" type="button" aria-label="Start"><img src="../assets/play-button.png" alt="Start" class="main-button__icon"></button>
           </div>
 
           <div class="feedback-strip" id="feedbackStrip">Pixie is ready.</div>
@@ -89,7 +95,7 @@
         <div class="speech speech--right" id="dixieBubble"></div>
         <div class="character__frame character__frame--dixie">
           <div class="character__glow"></div>
-          <img src="character/OIP.webp" alt="Dixie character" class="character__image character__image--dixie">
+          <img src="character/dixie.png" alt="Dixie character" class="character__image character__image--dixie">
         </div>
         <div class="name-tag name-tag--dixie">Dixie</div>
       </section>
@@ -100,7 +106,7 @@
         <span class="start-card__eyebrow">Galaxy Rescue</span>
         <h2>Help Pixie save Earth</h2>
         <p>Dixie has mixed the clues. Tap the right answer to fix them.</p>
-        <button id="overlayStart" class="main-button" type="button">Play</button>
+        <button id="overlayStart" class="main-button" type="button" aria-label="Play"><img src="../assets/play-button.png" alt="Play" class="main-button__icon"></button>
       </div>
     </div>
   </div>

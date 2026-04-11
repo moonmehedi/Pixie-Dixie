@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixie-Dixie | Therapist Profile</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="index.html"><strong>&larr; Back to Therapists</strong></a>
+    </div>
+  </header>
+
+  <main class="container profile-container">
+    <div id="profile-content" class="profile-content">
+      <!-- Profile details rendered via JS -->
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Specific script to render single profile from URL params
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const docId = urlParams.get('id');
+      if(docId && window.doctorsData) {
+        const doc = window.doctorsData.find(d => d.id == docId);
+        if(doc) {
+          document.getElementById('profile-content').innerHTML = `
+            <div class="profile-header">
+              <img src="${doc.image}" alt="${doc.name}" class="profile-avatar-large">
+              <div class="profile-title">
+                <h1>${doc.name}</h1>
+                <span class="badge badge--${doc.specialty.replace(' ', '-').toLowerCase()}">${doc.specialty}</span>
+              </div>
+            </div>
+            
+            <div class="profile-details-grid">
+              <div class="profile-main">
+                <section class="profile-section">
+                  <h2>About</h2>
+                  <p>${doc.description}</p>
+                </section>
+                
+                <section class="profile-section">
+                  <h2>Expertise</h2>
+                  <ul class="expertise-list">
+                    <li>Early intervention tracking</li>
+                    <li>Individualized therapy plans</li>
+                    <li>Parenting guidance & support</li>
+                  </ul>
+                </section>
+              </div>
+
+              <aside class="profile-sidebar">
+                <div class="info-card">
+                  <h3>Location</h3>
+                  <p>${doc.location}</p>
+                </div>
+                <div class="info-card">
+                  <h3>Availability</h3>
+                  <p>${doc.availability}</p>
+                </div>
+                <div class="info-card">
+                  <h3>Contact</h3>
+                  <p>Email: ${doc.contact.email}</p>
+                  <p>Phone: ${doc.contact.phone}</p>
+                </div>
+                <button class="primary-button full-width mt-4" onclick="alert('Booking request sent!')">Book Consultation</button>
+              </aside>
+            </div>
+          `;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

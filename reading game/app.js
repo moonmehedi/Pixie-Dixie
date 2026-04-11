@@ -241,25 +241,6 @@ class GalaxyRescueGame {
 
   drawSpace() {
     this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    const gradient = this.ctx.createLinearGradient(0, 0, 0, window.innerHeight);
-    gradient.addColorStop(0, "#0d213b");
-    gradient.addColorStop(1, "#06111f");
-    this.ctx.fillStyle = gradient;
-    this.ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
-
-    for (const star of this.starscape) {
-      this.ctx.beginPath();
-      this.ctx.fillStyle = `rgba(255,255,255,${star.glow})`;
-      this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-      this.ctx.fill();
-
-      star.y += star.speed;
-      if (star.y > window.innerHeight + 2) {
-        star.y = -6;
-        star.x = Math.random() * window.innerWidth;
-      }
-    }
   }
 
   animateScene(timestamp) {
@@ -317,6 +298,16 @@ class GalaxyRescueGame {
     return `Mission ${this.upcomingTaskNumber()}/${taskCount}`;
   }
 
+  setMainButtonContent(text) {
+    let icon = "right-arrow.png";
+    if (text === "Play Again" || text === "Start") icon = "play-button.png";
+    else if (text === "Continue") icon = "continue.png";
+    else if (text.includes("Task") || text.includes("Answer") || text.includes("Count") || text.includes("Finish")) icon = "show-task.png";
+    
+    elements.mainButton.innerHTML = `<img src="../assets/${icon}" alt="${text}" class="main-button__icon">`;
+    elements.mainButton.setAttribute("aria-label", text);
+  }
+
   render() {
     const step = this.currentStep;
     const display = this.phase === "support" && this.supportPrompt ? this.supportPrompt : step;
@@ -344,11 +335,13 @@ class GalaxyRescueGame {
     if (step.type === "scene") {
       this.activeTask = null;
       const isLastTurn = this.turnIndex >= step.turns.length - 1;
-      elements.mainButton.textContent = this.stepIndex === steps.length - 1 && isLastTurn ? "Play Again" : isLastTurn ? "Continue" : "Next";
+      const text = this.stepIndex === steps.length - 1 && isLastTurn ? "Play Again" : isLastTurn ? "Continue" : "Next";
+      this.setMainButtonContent(text);
       this.currentBubble = this.currentTurn || { speaker: "pixie", text: "" };
     } else if (this.phase === "turns") {
       const isLastTurn = this.turnIndex >= step.turns.length - 1;
-      elements.mainButton.textContent = isLastTurn ? "Show Task" : "Next";
+      const text = isLastTurn ? "Show Task" : "Next";
+      this.setMainButtonContent(text);
       this.currentBubble = this.currentTurn || { speaker: "pixie", text: "" };
     } else if (this.phase === "question") {
       if (!this.activeTask) {
@@ -364,7 +357,7 @@ class GalaxyRescueGame {
       }
       this.currentBubble = step.questionTurn;
       elements.mainButton.disabled = true;
-      elements.mainButton.textContent = "Pick Answer";
+      this.setMainButtonContent("Pick Answer");
       this.renderChoices(step);
     } else if (this.phase === "support" && this.supportPrompt) {
       if (!this.supportState) {
@@ -377,12 +370,13 @@ class GalaxyRescueGame {
       }
       this.currentBubble = this.supportPrompt.questionTurn;
       elements.mainButton.disabled = true;
-      elements.mainButton.textContent = "Pick Count";
+      this.setMainButtonContent("Pick Count");
       this.renderChoices(this.supportPrompt);
     } else {
       this.currentBubble = this.resolutionBubble || step.successTurn || { speaker: "pixie", text: step.success };
       elements.mainButton.disabled = false;
-      elements.mainButton.textContent = this.stepIndex === steps.length - 1 ? "Play Again" : this.stepIndex === steps.length - 2 ? "Finish Mission" : "Next Mission";
+      const text = this.stepIndex === steps.length - 1 ? "Play Again" : this.stepIndex === steps.length - 2 ? "Finish Mission" : "Next Mission";
+      this.setMainButtonContent(text);
     }
 
     this.updateDots();
@@ -680,6 +674,21 @@ class GalaxyRescueGame {
     this.availableVoices = voices;
     this.characterVoices.pixie = this.pickVoice(
       [
+        "child",
+        "kid",
+        "young",
+        "natural",
+        "online",
+        "neural",
+        "enhanced",
+        "google",
+        "aria",
+        "jenny",
+        "libby",
+        "sara",
+        "sonia",
+        "emma",
+        "ana",
         "zira",
         "samantha",
         "victoria",
@@ -691,11 +700,26 @@ class GalaxyRescueGame {
         "girl",
         "google us english",
       ],
-      ["male", "david", "mark", "guy", "fred"],
+      ["male", "david", "mark", "guy", "fred", "espeak", "festival", "mbrola", "robot"],
     );
 
     this.characterVoices.dixie = this.pickVoice(
       [
+        "child",
+        "kid",
+        "young",
+        "natural",
+        "online",
+        "neural",
+        "enhanced",
+        "google",
+        "aria",
+        "jenny",
+        "libby",
+        "sara",
+        "sonia",
+        "emma",
+        "ana",
         "david",
         "mark",
         "guy",
@@ -705,14 +729,16 @@ class GalaxyRescueGame {
         "google uk english male",
         "microsoft david",
       ],
-      ["female", "zira", "samantha", "victoria", "allison"],
+      ["espeak", "festival", "mbrola", "robot", "whisper"],
       this.characterVoices.pixie?.name,
     );
 
-    if (!this.characterVoices.dixie && this.availableVoices.length > 1) {
-      this.characterVoices.dixie = this.availableVoices.find(
-        (voice) => voice.name !== this.characterVoices.pixie?.name && /en/i.test(voice.lang),
-      ) || null;
+    if (!this.characterVoices.pixie) {
+      this.characterVoices.pixie = this.pickFallbackVoice();
+    }
+
+    if (!this.characterVoices.dixie) {
+      this.characterVoices.dixie = this.pickFallbackVoice(this.characterVoices.pixie?.name);
     }
   }
 
@@ -750,6 +776,32 @@ class GalaxyRescueGame {
     return scored[0]?.voice || null;
   }
 
+  pickFallbackVoice(excludeName = "") {
+    const englishVoices = this.availableVoices.filter((voice) => /en/i.test(voice.lang));
+    const candidates = englishVoices.length ? englishVoices : this.availableVoices;
+    const exclude = excludeName.toLowerCase();
+
+    return candidates.find((voice) => voice.name.toLowerCase() !== exclude) || null;
+  }
+
+  getVoiceStyle(speaker, text) {
+    const excitedLine = /[!?]/.test(text);
+
+    if (speaker === "pixie") {
+      return {
+        rate: excitedLine ? 1.02 : 0.97,
+        pitch: excitedLine ? 1.58 : 1.48,
+        volume: 1,
+      };
+    }
+
+    return {
+      rate: excitedLine ? 0.95 : 0.9,
+      pitch: /ha ha/i.test(text) ? 1.2 : 1.12,
+      volume: 1,
+    };
+  }
+
   speakCurrent(countReplay) {
     if (!this.voiceOn || !("speechSynthesis" in window)) {
       return;
@@ -760,19 +812,22 @@ class GalaxyRescueGame {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
-    const isPixie = this.currentBubble.speaker === "pixie";
-    utterance.rate = isPixie ? 0.97 : 0.8;
-    utterance.pitch = isPixie ? 1.32 : 0.64;
-    utterance.volume = 1;
+    const speaker = this.currentBubble.speaker === "dixie" ? "dixie" : "pixie";
+    const voiceStyle = this.getVoiceStyle(speaker, text);
+    utterance.rate = voiceStyle.rate;
+    utterance.pitch = voiceStyle.pitch;
+    utterance.volume = voiceStyle.volume;
 
     if (!this.availableVoices.length) {
       this.prepareVoices();
     }
 
-    const voice = isPixie ? this.characterVoices.pixie : this.characterVoices.dixie;
+    const voice = speaker === "pixie" ? this.characterVoices.pixie : this.characterVoices.dixie;
     if (voice) {
       utterance.voice = voice;
       utterance.lang = voice.lang;
+    } else {
+      utterance.lang = "en-US";
     }
 
     window.speechSynthesis.cancel();

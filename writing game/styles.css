@@ -37,10 +37,7 @@ body {
   overflow-y: auto;
   font-family: "Trebuchet MS", "Verdana", sans-serif;
   color: var(--white);
-  background:
-    radial-gradient(circle at top left, rgba(255, 184, 90, 0.15), transparent 25%),
-    radial-gradient(circle at top right, rgba(100, 200, 255, 0.18), transparent 28%),
-    linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  background: url("../assets/background.jpeg") center center / cover no-repeat;
 }
 
 button {
@@ -64,15 +61,12 @@ button {
   overflow-y: visible;
 }
 
-.game-shell::before {
-  content: "";
-  position: absolute;
-  inset: auto 12% 8% 12%;
-  height: 9rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(28, 77, 116, 0.48), transparent 72%);
-  filter: blur(24px);
+.reward-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .hud {
@@ -179,6 +173,44 @@ button {
 .status-pill strong {
   font-size: 1.1rem;
   color: var(--gold);
+}
+
+.status-pill--stars {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 203, 89, 0.28);
+  background:
+    radial-gradient(circle at top left, rgba(255, 203, 89, 0.18), transparent 44%),
+    rgba(255, 255, 255, 0.07);
+}
+
+.status-pill--stars::after {
+  content: "★";
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 244, 184, 0.32);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.status-pill--celebrate {
+  animation: reward-pill 720ms ease;
+}
+
+.reward-star {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  color: #ffe594;
+  font-size: var(--star-size, 1.45rem);
+  line-height: 1;
+  text-shadow:
+    0 0 18px rgba(255, 203, 89, 0.58),
+    0 0 30px rgba(255, 159, 67, 0.3);
+  will-change: transform, opacity;
 }
 
 .icon-pill,
@@ -1154,6 +1186,23 @@ button {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes reward-pill {
+  0% {
+    transform: scale(1);
+    box-shadow: var(--shadow);
+  }
+  35% {
+    transform: scale(1.08);
+    box-shadow:
+      var(--shadow),
+      0 0 0 8px rgba(255, 203, 89, 0.12);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: var(--shadow);
   }
 }
 
